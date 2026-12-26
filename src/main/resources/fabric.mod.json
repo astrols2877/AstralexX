@@ -4,19 +4,29 @@
   "version": "${version}",
   "name": "AstraleX",
   "description": "A client-side utility mod for Minecraft 1.21.11.",
-  "authors": ["AstraleX"],
+  "authors": [
+    "AstraleX"
+  ],
   "contact": {
     "sources": "https://github.com/astrols2877/AstralexX"
   },
   "license": "CC0-1.0",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.astro.client.AstroClient"]
+    "client": [
+      "dev.astro.client.AstroClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.11",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    {
+      "config": "astralex.client.mixins.json",
+      "environment": "client"
+    }
+  ]
 }
