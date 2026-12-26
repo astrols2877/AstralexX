@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import net.minecraft.client.renderer.LightTexture;
+import dev.astro.client.AstraleXFullbright;
 import net.minecraft.world.level.dimension.DimensionType;
 
 @Mixin(LightTexture.class)
