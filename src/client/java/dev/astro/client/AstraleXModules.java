@@ -40,7 +40,7 @@ public final class AstraleXModules {
         boolean down = GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
         boolean wasDown = LAST_BIND_STATE.getOrDefault(module, false);
         if ("Удержание".equals(AstraleXConfig.mode(module))) {
-            AstraleXConfig.setEnabled(module, down);
+            if (AstraleXConfig.enabled(module) != down) AstraleXConfig.setEnabled(module, down);
         } else if (down && !wasDown) {
             AstraleXConfig.setEnabled(module, !AstraleXConfig.enabled(module));
         }
