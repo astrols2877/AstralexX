@@ -16,7 +16,7 @@ public final class AstraleXModules {
         if (client.player == null || client.level == null) return;
 
         long window = client.getWindow().handle();
-        updateBind("Автобег", window);
+        if (client.screen == null) updateBind("Автобег", window);
 
         if (AstraleXConfig.enabled("Автобег")) {
             boolean movingForward = client.options.keyUp.isDown();
