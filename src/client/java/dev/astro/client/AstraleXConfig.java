@@ -30,8 +30,7 @@ public final class AstraleXConfig {
     }
 
     public static void setEnabled(String module, boolean value) {
-        DATA.setProperty(module + ".enabled", Boolean.toString(value));
-        save();
+        set(module + ".enabled", Boolean.toString(value));
     }
 
     public static int key(String module) {
@@ -43,8 +42,7 @@ public final class AstraleXConfig {
     }
 
     public static void setKey(String module, int key) {
-        DATA.setProperty(module + ".key", Integer.toString(key));
-        save();
+        set(module + ".key", Integer.toString(Math.max(0, key)));
     }
 
     public static int radius(String module) {
@@ -56,22 +54,38 @@ public final class AstraleXConfig {
     }
 
     public static void setRadius(String module, int radius) {
-        DATA.setProperty(module + ".radius", Integer.toString(Math.max(1, Math.min(64, radius))));
-        save();
+        set(module + ".radius", Integer.toString(Math.max(1, Math.min(64, radius))));
     }
 
     public static String mode(String module) {
-        return DATA.getProperty(module + ".mode", "Обычный");
+        return DATA.getProperty(module + ".mode", "Переключатель");
     }
 
     public static void cycleMode(String module) {
-        String current = mode(module);
-        String next = switch (current) {
+        String next = switch (mode(module)) {
             case "Обычный" -> "Удержание";
             case "Удержание" -> "Переключатель";
             default -> "Обычный";
         };
-        DATA.setProperty(module + ".mode", next);
+        set(module + ".mode", next);
+    }
+
+    public static String type(String module) {
+        return DATA.getProperty(module + ".type", "Игроки");
+    }
+
+    public static void cycleType(String module) {
+        String next = switch (type(module)) {
+            case "Игроки" -> "Существа";
+            case "Существа" -> "Все";
+            default -> "Игроки";
+        };
+        set(module + ".type", next);
+    }
+
+    private static void set(String key, String value) {
+        if (value.equals(DATA.getProperty(key))) return;
+        DATA.setProperty(key, value);
         save();
     }
 
