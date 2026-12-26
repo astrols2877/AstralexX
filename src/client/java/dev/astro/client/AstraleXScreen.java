@@ -12,100 +12,155 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 public final class AstraleXScreen extends Screen {
-    private static final List<String> CATEGORIES = List.of("Movement", "Visual", "Player", "Tools", "Combat", "Settings");
-    private static final Map<String, List<String>> FEATURES = Map.of(
-        "Movement", List.of("Fly", "Speed", "Auto Sprint", "No Fall"),
-        "Visual", List.of("Fullbright", "Night Vision", "X-Ray", "Freecam"),
-        "Player", List.of("Player Info", "Coordinates", "Armor Status"),
-        "Tools", List.of("Command Panel", "Waypoints", "Screenshot"),
-        "Combat", List.of("Combat HUD"),
-        "Settings", List.of("GUI Sounds", "Show Tooltips")
-    );
+    private static final Map<String, List<String>> CATEGORIES = new LinkedHashMap<>();
+    static {
+        CATEGORIES.put("Движение", List.of("Автобег"));
+        CATEGORIES.put("Визуал", List.of("Полная яркость", "Ночное зрение"));
+        CATEGORIES.put("Игрок", List.of("Координаты", "Информация об игроке", "Броня"));
+        CATEGORIES.put("Инструменты", List.of("Панель команд", "Метки", "Скриншот"));
+        CATEGORIES.put("Настройки", List.of("Звуки интерфейса", "Подсказки"));
+    }
 
-    private final Map<String, Boolean> enabled = new LinkedHashMap<>();
-    private String selectedCategory = "Movement";
+    private String category = "Движение";
+    private String selectedModule = null;
+    private boolean waitingForKey = false;
+    private String notice = "ПКМ по модулю — настройки";
+    private int noticeTicks = 0;
 
     public AstraleXScreen() {
         super(Component.literal("AstraleX"));
-        for (List<String> names : FEATURES.values()) {
-            for (String name : names) enabled.put(name, false);
-        }
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        int panelWidth = Math.min(520, this.width - 32);
-        int panelHeight = Math.min(310, this.height - 32);
-        int left = (this.width - panelWidth) / 2;
-        int top = (this.height - panelHeight) / 2;
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        int w = Math.min(560, this.width - 24);
+        int h = Math.min(340, this.height - 24);
+        int x = (this.width - w) / 2;
+        int y = (this.height - h) / 2;
 
-        graphics.fill(0, 0, this.width, this.height, 0x99050912);
-        graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xFF111827);
-        graphics.fill(left, top, left + panelWidth, top + 38, 0xFF17243A);
-        graphics.drawString(this.font, "AstraleX", left + 16, top + 13, 0xFF75C9FF);
-        graphics.drawString(this.font, "1.21.11  |  Right Shift / ESC", left + panelWidth - 174, top + 13, 0xFF9AAAC0);
+        g.fill(0, 0, this.width, this.height, 0x99050912);
+        g.fill(x, y, x + w, y + h, 0xFF111827);
+        g.fill(x, y, x + w, y + 40, 0xFF17243A);
+        g.drawString(font, "AstraleX", x + 16, y + 15, 0xFF75C9FF);
+        g.drawString(font, "1.21.11  •  Right Shift / ESC", x + w - 190, y + 15, 0xFF9AAAC0);
 
-        int sidebarWidth = 142;
-        graphics.fill(left + 10, top + 48, left + sidebarWidth, top + panelHeight - 10, 0xFF0C1422);
-        int categoryY = top + 58;
-        for (String category : CATEGORIES) {
-            boolean active = category.equals(selectedCategory);
-            graphics.fill(left + 16, categoryY - 4, left + sidebarWidth - 6, categoryY + 19, active ? 0xFF244D70 : 0xFF0C1422);
-            graphics.drawString(this.font, category, left + 25, categoryY + 3, active ? 0xFFFFFFFF : 0xFFB8C5D6);
-            categoryY += 34;
+        if (selectedModule != null) {
+            renderSettings(g, x, y, w, h);
+        } else {
+            int side = 150;
+            g.fill(x + 10, y + 50, x + side, y + h - 10, 0xFF0C1422);
+            int cy = y + 60;
+            for (String name : CATEGORIES.keySet()) {
+                boolean active = name.equals(category);
+                g.fill(x + 16, cy - 4, x + side - 6, cy + 20, active ? 0xFF244D70 : 0xFF0C1422);
+                g.drawString(font, name, x + 25, cy + 4, active ? 0xFFFFFFFF : 0xFFB8C5D6);
+                cy += 34;
+            }
+
+            int content = x + side + 24;
+            g.drawString(font, category, content, y + 57, 0xFFFFFFFF);
+            int ry = y + 84;
+            for (String module : CATEGORIES.get(category)) {
+                boolean active = AstraleXConfig.enabled(module);
+                g.fill(content, ry - 5, x + w - 16, ry + 23, 0xFF1B293B);
+                g.drawString(font, module, content + 10, ry + 5, 0xFFE7EDF5);
+                g.drawString(font, "⚙", x + w - 102, ry + 5, 0xFF75C9FF);
+                g.fill(x + w - 72, ry, x + w - 24, ry + 17, active ? 0xFF2479B8 : 0xFF465366);
+                g.drawCenteredString(font, active ? "ВКЛ" : "ВЫКЛ", x + w - 48, ry + 5, 0xFFFFFFFF);
+                ry += 36;
+            }
+            g.drawString(font, notice, x + 16, y + h - 20, 0xFF8192A8);
         }
+        super.render(g, mouseX, mouseY, partialTick);
+    }
 
-        int contentLeft = left + sidebarWidth + 24;
-        graphics.drawString(this.font, selectedCategory, contentLeft, top + 55, 0xFFFFFFFF);
-        int rowY = top + 82;
-        for (String feature : FEATURES.getOrDefault(selectedCategory, List.of())) {
-            boolean active = enabled.getOrDefault(feature, false);
-            graphics.fill(contentLeft, rowY - 5, left + panelWidth - 16, rowY + 22, 0xFF1B293B);
-            graphics.drawString(this.font, feature, contentLeft + 10, rowY + 4, 0xFFE7EDF5);
-            int toggleLeft = left + panelWidth - 76;
-            graphics.fill(toggleLeft, rowY, toggleLeft + 48, rowY + 16, active ? 0xFF2479B8 : 0xFF465366);
-            graphics.drawCenteredString(this.font, active ? "ON" : "OFF", toggleLeft + 24, rowY + 4, 0xFFFFFFFF);
-            rowY += 36;
-        }
-        graphics.drawString(this.font, "UI preview — feature logic is not wired yet.", left + 16, top + panelHeight - 20, 0xFF8192A8);
-        super.render(graphics, mouseX, mouseY, partialTick);
+    private void renderSettings(GuiGraphics g, int x, int y, int w, int h) {
+        g.drawString(font, "←  Настройки модуля: " + selectedModule, x + 18, y + 58, 0xFFFFFFFF);
+        int key = AstraleXConfig.key(selectedModule);
+        String keyName = key == 0 ? "Не назначена" : GLFW.glfwGetKeyName(key, 0);
+        if (keyName == null && key != 0) keyName = "Клавиша " + key;
+        g.fill(x + 18, y + 86, x + w - 18, y + 119, 0xFF1B293B);
+        g.drawString(font, "Клавиша: " + (waitingForKey ? "НАЖМИ КЛАВИШУ..." : keyName), x + 30, y + 99, 0xFFE7EDF5);
+        g.fill(x + 18, y + 130, x + w - 18, y + 163, 0xFF1B293B);
+        g.drawString(font, "Режим: " + AstraleXConfig.mode(selectedModule) + "  (нажми, чтобы сменить)", x + 30, y + 143, 0xFFE7EDF5);
+        g.fill(x + 18, y + 174, x + w - 18, y + 207, 0xFF1B293B);
+        g.drawString(font, "Радиус: " + AstraleXConfig.radius(selectedModule) + "  (нажми: +1, Shift+нажми: -1)", x + 30, y + 187, 0xFFE7EDF5);
+        g.drawString(font, "Радиус используется только модулями, которым он нужен.", x + 20, y + h - 38, 0xFF8192A8);
+        g.drawString(font, "Нажми ESC, чтобы вернуться.", x + 20, y + h - 20, 0xFF8192A8);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubled) {
-        if (event.button() != 0) return super.mouseClicked(event, doubled);
-        double mouseX = event.x();
-        double mouseY = event.y();
-        int panelWidth = Math.min(520, this.width - 32);
-        int panelHeight = Math.min(310, this.height - 32);
-        int left = (this.width - panelWidth) / 2;
-        int top = (this.height - panelHeight) / 2;
-        int sidebarWidth = 142;
+        double mx = event.x();
+        double my = event.y();
+        int w = Math.min(560, this.width - 24);
+        int h = Math.min(340, this.height - 24);
+        int x = (this.width - w) / 2;
+        int y = (this.height - h) / 2;
 
-        int categoryY = top + 58;
-        for (String category : CATEGORIES) {
-            if (mouseX >= left + 16 && mouseX <= left + sidebarWidth - 6 && mouseY >= categoryY - 4 && mouseY <= categoryY + 19) {
-                selectedCategory = category;
+        if (selectedModule != null) {
+            if (inside(mx, my, x + 18, y + 86, x + w - 18, y + 119)) {
+                waitingForKey = true;
                 return true;
             }
-            categoryY += 34;
+            if (inside(mx, my, x + 18, y + 130, x + w - 18, y + 163)) {
+                AstraleXConfig.cycleMode(selectedModule);
+                return true;
+            }
+            if (inside(mx, my, x + 18, y + 174, x + w - 18, y + 207)) {
+                int delta = event.button() == 1 ? -1 : 1;
+                AstraleXConfig.setRadius(selectedModule, AstraleXConfig.radius(selectedModule) + delta);
+                return true;
+            }
+            return true;
         }
 
-        int contentLeft = left + sidebarWidth + 24;
-        int rowY = top + 82;
-        for (String feature : FEATURES.getOrDefault(selectedCategory, List.of())) {
-            if (mouseX >= contentLeft && mouseX <= left + panelWidth - 16 && mouseY >= rowY - 5 && mouseY <= rowY + 22) {
-                enabled.put(feature, !enabled.getOrDefault(feature, false));
+        int side = 150;
+        int cy = y + 60;
+        for (String name : CATEGORIES.keySet()) {
+            if (inside(mx, my, x + 16, cy - 4, x + side - 6, cy + 20)) {
+                category = name;
                 return true;
             }
-            rowY += 36;
+            cy += 34;
+        }
+
+        int content = x + side + 24;
+        int ry = y + 84;
+        for (String module : CATEGORIES.get(category)) {
+            if (inside(mx, my, content, ry - 5, x + w - 16, ry + 23)) {
+                if (event.button() == 1 || mx >= x + w - 112 && mx <= x + w - 76) {
+                    selectedModule = module;
+                } else if (mx >= x + w - 72) {
+                    AstraleXConfig.setEnabled(module, !AstraleXConfig.enabled(module));
+                }
+                return true;
+            }
+            ry += 36;
         }
         return true;
     }
 
+    private static boolean inside(double mx, double my, int x1, int y1, int x2, int y2) {
+        return mx >= x1 && mx <= x2 && my >= y1 && my <= y2;
+    }
+
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (waitingForKey && selectedModule != null) {
+            if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+                waitingForKey = false;
+                return true;
+            }
+            AstraleXConfig.setKey(selectedModule, event.key());
+            waitingForKey = false;
+            return true;
+        }
         if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+            if (selectedModule != null) {
+                selectedModule = null;
+                return true;
+            }
             onClose();
             return true;
         }
