@@ -84,8 +84,10 @@ public final class AstraleXScreen extends Screen {
         g.fill(x + 18, y + 130, x + w - 18, y + 163, 0xFF1B293B);
         g.drawString(font, "Режим: " + AstraleXConfig.mode(selectedModule) + "  (нажми, чтобы сменить)", x + 30, y + 143, 0xFFE7EDF5);
         g.fill(x + 18, y + 174, x + w - 18, y + 207, 0xFF1B293B);
-        g.drawString(font, "Радиус: " + AstraleXConfig.radius(selectedModule) + "  (нажми: +1, Shift+нажми: -1)", x + 30, y + 187, 0xFFE7EDF5);
-        g.drawString(font, "Радиус используется только модулями, которым он нужен.", x + 20, y + h - 38, 0xFF8192A8);
+        g.drawString(font, "Радиус: " + AstraleXConfig.radius(selectedModule) + "  (ЛКМ +1 / ПКМ -1)", x + 30, y + 187, 0xFFE7EDF5);
+        g.fill(x + 18, y + 218, x + w - 18, y + 251, 0xFF1B293B);
+        g.drawString(font, "Тип: " + AstraleXConfig.type(selectedModule) + "  (нажми, чтобы сменить)", x + 30, y + 231, 0xFFE7EDF5);
+        g.drawString(font, "Радиус и тип применяются модулями, которым они нужны.", x + 20, y + h - 38, 0xFF8192A8);
         g.drawString(font, "Нажми ESC, чтобы вернуться.", x + 20, y + h - 20, 0xFF8192A8);
     }
 
@@ -110,6 +112,10 @@ public final class AstraleXScreen extends Screen {
             if (inside(mx, my, x + 18, y + 174, x + w - 18, y + 207)) {
                 int delta = event.button() == 1 ? -1 : 1;
                 AstraleXConfig.setRadius(selectedModule, AstraleXConfig.radius(selectedModule) + delta);
+                return true;
+            }
+            if (inside(mx, my, x + 18, y + 218, x + w - 18, y + 251)) {
+                AstraleXConfig.cycleType(selectedModule);
                 return true;
             }
             return true;
