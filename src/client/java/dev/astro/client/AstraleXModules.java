@@ -4,11 +4,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import org.lwjgl.glfw.GLFW;
 
 public final class AstraleXModules {
     private static final Map<String, Boolean> LAST_BIND_STATE = new HashMap<>();
     private static boolean sprintWasEnabledByModule;
+    private static boolean nightVisionApplied;
 
     private AstraleXModules() {}
 
@@ -18,11 +21,28 @@ public final class AstraleXModules {
         long window = client.getWindow().handle();
         if (client.screen == null) {
             updateBind("Автобег", window);
+            updateBind("Полная яркость", window);
+            updateBind("Ночное зрение", window);
             updateBind("Координаты", window);
             updateBind("Информация об игроке", window);
             updateBind("Инвентарь", window);
             updateBind("Броня", window);
             updateBind("Чары брони", window);
+        }
+
+        if (AstraleXConfig.enabled("Ночное зрение")) {
+            if (!client.player.hasEffect(MobEffects.NIGHT_VISION)) {
+                client.player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false, false));
+                nightVisionApplied = true;
+            } else if (nightVisionApplied) {
+                var effect = client.player.getEffect(MobEffects.NIGHT_VISION);
+                if (effect != null && effect.endsWithin(80)) {
+                    client.player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false, false));
+                }
+            }
+        } else if (nightVisionApplied) {
+            client.player.removeEffect(MobEffects.NIGHT_VISION);
+            nightVisionApplied = false;
         }
 
         if (AstraleXConfig.enabled("Автобег")) {
