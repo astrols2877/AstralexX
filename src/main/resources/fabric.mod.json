@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "astroclient",
+  "version": "${version}",
+  "name": "ASTRO CLIENT",
+  "description": "A client-side utility mod for Minecraft 1.21.11.",
+  "authors": [
+    "ASTRO"
+  ],
+  "contact": {
+    "sources": "https://fabricmc.net/develop/"
+  },
+  "license": "CC0-1.0",
+  "environment": "*",
+  "entrypoints": {
+    "client": [
+      "dev.astro.client.AstroClient"
+    ]
+  },
+  "mixins": [],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
