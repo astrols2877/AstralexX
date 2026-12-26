@@ -1,10 +1,22 @@
 package dev.astro.client;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import org.lwjgl.glfw.GLFW;
 
 public final class AstroClient implements ClientModInitializer {
+    private static boolean rightShiftWasDown;
+
     @Override
     public void onInitializeClient() {
-        System.out.println("[ASTRO CLIENT] Loaded. This starter build contains the client entrypoint.");
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            long window = client.getWindow().getWindow();
+            boolean down = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+            if (down && !rightShiftWasDown && client.screen == null) {
+                client.setScreen(new AstraleXScreen());
+            }
+            rightShiftWasDown = down;
+        });
+        System.out.println("[AstraleX] Client initialized.");
     }
 }
