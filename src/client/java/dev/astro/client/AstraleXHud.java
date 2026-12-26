@@ -3,6 +3,7 @@ package dev.astro.client;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
@@ -27,7 +28,7 @@ public final class AstraleXHud {
             }
             if (AstraleXConfig.enabled("Инвентарь")) {
                 y = draw(graphics, client, "Инвентарь:", y);
-                for (int slot = 0; slot < 9; slot++) {
+                for (int slot = 0; slot < 36; slot++) {
                     ItemStack stack = player.getInventory().getItem(slot);
                     if (!stack.isEmpty()) {
                         y = draw(graphics, client, (slot + 1) + ". " + stack.getHoverName().getString() + " x" + stack.getCount(), y);
@@ -46,9 +47,10 @@ public final class AstraleXHud {
                         y = draw(graphics, client, names[i] + ": " + stack.getHoverName().getString(), y);
                         if (AstraleXConfig.enabled("Чары брони")) {
                             for (var enchantment : stack.getEnchantments().keySet()) {
-                                String id = enchantment.unwrapKey().map(key -> key.location().getPath()).orElse("enchantment");
+                                String id = enchantment.unwrapKey().map(key -> key.location().getPath()).orElse("unknown");
+                                String name = Component.translatable("enchantment.minecraft." + id).getString();
                                 int level = stack.getEnchantments().getLevel(enchantment);
-                                y = draw(graphics, client, "  " + id + " " + level, y);
+                                y = draw(graphics, client, "  " + name + " " + level, y);
                             }
                         }
                     }
