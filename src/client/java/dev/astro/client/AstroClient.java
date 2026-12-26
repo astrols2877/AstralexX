@@ -18,6 +18,7 @@ public final class AstroClient implements ClientModInitializer {
             rightShiftWasDown = down;
             AstraleXModules.tick(client);
         });
+        AstraleXHud.register();
         System.out.println("[AstraleX] Client initialized.");
     }
 }
