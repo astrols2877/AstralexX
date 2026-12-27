@@ -16,6 +16,7 @@ public final class AstraleXScreen extends Screen {
     static {
         CATEGORIES.put("Движение", List.of("Автобег"));
         CATEGORIES.put("Визуал", List.of("Полная яркость", "Ночное зрение"));
+        CATEGORIES.put("HUD", List.of("FPS", "Скорость", "Направление", "Время мира", "Прочность брони", "Предмет в руке", "Информация о цели"));
         CATEGORIES.put("Игрок", List.of("Координаты", "Информация об игроке", "Инвентарь", "Броня", "Чары брони"));
         CATEGORIES.put("Инструменты", List.of("Панель команд", "Метки", "Скриншот"));
         CATEGORIES.put("Настройки", List.of("Звуки интерфейса", "Подсказки"));
