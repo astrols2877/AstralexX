@@ -169,6 +169,15 @@ public final class AstraleXScreen extends Screen {
         return true;
     }
 
+    private static int toAstraleXModifiers(int glfwModifiers) {
+        int modifiers = 0;
+        if ((glfwModifiers & GLFW.GLFW_MOD_CONTROL) != 0) modifiers |= 1;
+        if ((glfwModifiers & GLFW.GLFW_MOD_SHIFT) != 0) modifiers |= 2;
+        if ((glfwModifiers & GLFW.GLFW_MOD_ALT) != 0) modifiers |= 4;
+        if ((glfwModifiers & GLFW.GLFW_MOD_SUPER) != 0) modifiers |= 8;
+        return modifiers;
+    }
+
     private static String formatModifiers(int modifiers) {
         StringBuilder value = new StringBuilder();
         if ((modifiers & 1) != 0) value.append("CTRL + ");
@@ -189,7 +198,7 @@ public final class AstraleXScreen extends Screen {
                 waitingForKey = false;
                 return true;
             }
-            int modifiers = minecraft == null ? 0 : AstraleXModules.currentModifiers(minecraft.getWindow().handle(), event.key());
+            int modifiers = toAstraleXModifiers(event.modifiers());
             AstraleXConfig.setKey(selectedModule, event.key(), modifiers);
             waitingForKey = false;
             return true;
