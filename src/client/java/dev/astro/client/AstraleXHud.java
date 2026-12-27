@@ -100,6 +100,26 @@ public final class AstraleXHud {
         });
     }
 
+    private static void drawPlayerCard(net.minecraft.client.gui.GuiGraphics graphics, Minecraft client, net.minecraft.world.entity.player.Player target) {
+        if (client.player == null) return;
+        int x = Math.max(8, client.getWindow().getGuiScaledWidth() - 198);
+        int y = 8;
+        graphics.fill(x, y, x + 190, y + 112, 0xDD101A2A);
+        graphics.fill(x, y, x + 190, y + 3, 0xFF55BFFF);
+        graphics.drawString(client.font, "ЦЕЛЬ: " + target.getName().getString(), x + 8, y + 9, 0xFFFFFFFF, true);
+        graphics.drawString(client.font, "HP: " + Math.round(target.getHealth()) + " / " + Math.round(target.getMaxHealth()), x + 8, y + 23, 0xFFFF7777, true);
+        graphics.drawString(client.font, "Броня: " + target.getArmorValue(), x + 8, y + 36, 0xFFE8F4FF, true);
+        graphics.drawString(client.font, String.format(java.util.Locale.ROOT, "Дистанция: %.1f м", client.player.distanceTo(target)), x + 8, y + 49, 0xFFE8F4FF, true);
+        EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        String[] names = {"Шлем", "Нагр.", "Пон.", "Бот."};
+        int itemX = x + 8;
+        for (int i = 0; i < slots.length; i++) {
+            ItemStack stack = target.getItemBySlot(slots[i]);
+            String label = names[i] + ": " + (stack.isEmpty() ? "—" : stack.getHoverName().getString());
+            graphics.drawString(client.font, label, itemX, y + 64 + i * 11, 0xFFBFD8F0, true);
+        }
+    }
+
     private static int draw(net.minecraft.client.gui.GuiGraphics graphics, Minecraft client, String text, int y) {
         graphics.drawString(client.font, text, 8, y, 0xFFE8F4FF, true);
         return y + 11;
