@@ -28,6 +28,13 @@ public final class AstraleXModules {
             updateBind("Инвентарь", window);
             updateBind("Броня", window);
             updateBind("Чары брони", window);
+            updateBind("FPS", window);
+            updateBind("Скорость", window);
+            updateBind("Направление", window);
+            updateBind("Время мира", window);
+            updateBind("Прочность брони", window);
+            updateBind("Предмет в руке", window);
+            updateBind("Информация о цели", window);
         }
 
         if (AstraleXConfig.enabled("Ночное зрение")) {
