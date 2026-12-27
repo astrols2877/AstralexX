@@ -17,7 +17,7 @@ public final class AstraleXScreen extends Screen {
         CATEGORIES.put("Движение", List.of("Автобег"));
         CATEGORIES.put("Визуал", List.of("Полная яркость", "Ночное зрение"));
         CATEGORIES.put("HUD", List.of("FPS", "Скорость", "Направление", "Время мира", "Прочность брони", "Предмет в руке", "Информация о цели"));
-        CATEGORIES.put("Игрок", List.of("Координаты", "Информация об игроке", "Инвентарь", "Броня", "Чары брони", "Player Inspector", "Большая панель цели", "Anti-Invisibility"));
+        CATEGORIES.put("Игрок", List.of("Координаты", "Информация об игроке", "Инвентарь", "Броня", "Чары брони", "Player Inspector", "Большая панель цели", "Anti-Invisibility", "FastUse"));
         CATEGORIES.put("Инструменты", List.of("Панель команд", "Метки", "Скриншот"));
         CATEGORIES.put("Настройки", List.of("Звуки интерфейса", "Подсказки"));
         CATEGORIES.put("Управление", List.of("Меню AstraleX"));
@@ -98,6 +98,10 @@ public final class AstraleXScreen extends Screen {
         g.drawString(font, "Клавиша: " + (waitingForKey ? "НАЖМИ СОЧЕТАНИЕ..." : chord), x + 30, y + 99, 0xFFE7EDF5);
         if ("Меню AstraleX".equals(selectedModule)) {
             g.drawString(font, "Сочетание открывает ClickGUI. По умолчанию RIGHT SHIFT.", x + 20, y + h - 38, 0xFF8192A8);
+        } else if ("FastUse".equals(selectedModule)) {
+            g.fill(x + 18, y + 130, x + w - 18, y + 163, 0xFF1B293B);
+            g.drawString(font, "Задержка: " + AstraleXConfig.fastUseDelay() + " тика  (ЛКМ +1 / ПКМ -1)", x + 30, y + 143, 0xFFE7EDF5);
+            g.drawString(font, "Только еда и напитки; серверные ограничения сохраняются.", x + 20, y + h - 38, 0xFF8192A8);
         } else {
             g.fill(x + 18, y + 130, x + w - 18, y + 163, 0xFF1B293B);
             g.drawString(font, "Режим: " + AstraleXConfig.mode(selectedModule) + "  (нажми, чтобы сменить)", x + 30, y + 143, 0xFFE7EDF5);
@@ -125,6 +129,13 @@ public final class AstraleXScreen extends Screen {
                 return true;
             }
             if ("Меню AstraleX".equals(selectedModule)) return true;
+            if ("FastUse".equals(selectedModule)) {
+                if (inside(mx, my, x + 18, y + 130, x + w - 18, y + 163)) {
+                    int delta = event.button() == 1 ? -1 : 1;
+                    AstraleXConfig.setFastUseDelay(AstraleXConfig.fastUseDelay() + delta);
+                }
+                return true;
+            }
             if (inside(mx, my, x + 18, y + 130, x + w - 18, y + 163)) {
                 AstraleXConfig.cycleMode(selectedModule);
                 return true;
