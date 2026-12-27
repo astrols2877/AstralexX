@@ -8,9 +8,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PotionItem;
-import net.minecraft.world.item.MilkBucketItem;
-import net.minecraft.world.item.HoneyBottleItem;
+import dev.astro.client.mixin.MinecraftAccessor;
 import org.lwjgl.glfw.GLFW;
 
 public final class AstraleXModules {
@@ -96,8 +97,8 @@ public final class AstraleXModules {
     private static boolean isFastUseItem(ItemStack stack) {
         if (stack.isEmpty()) return false;
         var item = stack.getItem();
-        return stack.isEdible() || item instanceof PotionItem
-                || item instanceof MilkBucketItem || item instanceof HoneyBottleItem;
+        return stack.get(DataComponents.FOOD) != null || item instanceof PotionItem
+                || item == Items.MILK_BUCKET || item == Items.HONEY_BOTTLE;
     }
 
     private static void updateInvisiblePlayers(Minecraft client) {
