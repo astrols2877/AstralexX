@@ -22,8 +22,8 @@ public final class AstraleXHud {
             }
             if (AstraleXConfig.enabled("Информация об игроке")) {
                 y = draw(graphics, client, "Игрок: " + player.getName().getString() + " | HP: " + Math.round(player.getHealth()), y);
-                String dimension = client.level.dimension().location().toString();
-                String biome = client.level.getBiome(player.blockPosition()).unwrapKey().map(key -> key.location().toString()).orElse("unknown");
+                String dimension = client.level.dimension().toString();
+                String biome = client.level.getBiome(player.blockPosition()).unwrapKey().map(Object::toString).orElse("unknown");
                 y = draw(graphics, client, "Мир: " + dimension + " | Биом: " + biome, y);
             }
             if (AstraleXConfig.enabled("Инвентарь")) {
@@ -47,7 +47,7 @@ public final class AstraleXHud {
                         y = draw(graphics, client, names[i] + ": " + stack.getHoverName().getString(), y);
                         if (AstraleXConfig.enabled("Чары брони")) {
                             for (var enchantment : stack.getEnchantments().keySet()) {
-                                String id = enchantment.unwrapKey().map(key -> key.location().getPath()).orElse("unknown");
+                                String id = enchantment.unwrapKey().map(Object::toString).orElse("unknown");
                                 String name = Component.translatable("enchantment.minecraft." + id).getString();
                                 int level = stack.getEnchantments().getLevel(enchantment);
                                 y = draw(graphics, client, "  " + name + " " + level, y);
