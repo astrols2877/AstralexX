@@ -61,10 +61,10 @@ public final class AstraleXScreen extends Screen {
 
             int content = x + side + 24;
             g.drawString(font, category, content, y + 57, 0xFFFFFFFF);
-            int ry = y + 84;
+            int ry = y + 80;
             for (String module : CATEGORIES.get(category)) {
                 boolean active = AstraleXConfig.enabled(module);
-                g.fill(content, ry - 5, x + w - 16, ry + 23, 0xFF1B293B);
+                g.fill(content, ry - 3, x + w - 16, ry + 21, 0xFF1B293B);
                 g.drawString(font, module, content + 10, ry + 5, 0xFFE7EDF5);
                 if ("Меню AstraleX".equals(module)) {
                     g.drawCenteredString(font, "НАСТРОЙКА", x + w - 65, ry + 5, 0xFF75C9FF);
@@ -73,7 +73,7 @@ public final class AstraleXScreen extends Screen {
                     g.fill(x + w - 72, ry, x + w - 24, ry + 17, active ? 0xFF2479B8 : 0xFF465366);
                     g.drawCenteredString(font, active ? "ВКЛ" : "ВЫКЛ", x + w - 48, ry + 5, 0xFFFFFFFF);
                 }
-                ry += 36;
+                ry += 26;
             }
             g.drawString(font, notice, x + 16, y + h - 20, 0xFF8192A8);
         }
@@ -165,7 +165,7 @@ public final class AstraleXScreen extends Screen {
         int content = x + side + 24;
         int ry = y + 84;
         for (String module : CATEGORIES.get(category)) {
-            if (inside(mx, my, content, ry - 5, x + w - 16, ry + 23)) {
+            if (inside(mx, my, content, ry - 3, x + w - 16, ry + 21)) {
                 if ("Player Inspector".equals(module) && event.button() == 0) {
                     if (minecraft != null) minecraft.setScreen(new AstraleXPlayerScreen());
                 } else if ("Меню AstraleX".equals(module) || event.button() == 1 || mx >= x + w - 112 && mx <= x + w - 76) {
