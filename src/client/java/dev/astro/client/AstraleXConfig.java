@@ -35,14 +35,28 @@ public final class AstraleXConfig {
 
     public static int key(String module) {
         try {
-            return Integer.parseInt(DATA.getProperty(module + ".key", "0"));
+            int fallback = "Меню AstraleX".equals(module) ? org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT : 0;
+            return Integer.parseInt(DATA.getProperty(module + ".key", Integer.toString(fallback)));
+        } catch (NumberFormatException ignored) {
+            return 0;
+        }
+    }
+
+    public static int modifiers(String module) {
+        try {
+            return Integer.parseInt(DATA.getProperty(module + ".modifiers", "0"));
         } catch (NumberFormatException ignored) {
             return 0;
         }
     }
 
     public static void setKey(String module, int key) {
+        setKey(module, key, 0);
+    }
+
+    public static void setKey(String module, int key, int modifiers) {
         set(module + ".key", Integer.toString(Math.max(0, key)));
+        set(module + ".modifiers", Integer.toString(Math.max(0, modifiers)));
     }
 
     public static int radius(String module) {
