@@ -163,7 +163,7 @@ public final class AstraleXScreen extends Screen {
         }
 
         int content = x + side + 24;
-        int ry = y + 84;
+        int ry = y + 80;
         for (String module : CATEGORIES.get(category)) {
             if (inside(mx, my, content, ry - 3, x + w - 16, ry + 21)) {
                 if ("Player Inspector".equals(module) && event.button() == 0) {
@@ -175,7 +175,7 @@ public final class AstraleXScreen extends Screen {
                 }
                 return true;
             }
-            ry += 36;
+            ry += 26;
         }
         return true;
     }
