@@ -13,7 +13,7 @@ public final class AstroClient implements ClientModInitializer {
             long window = client.getWindow().handle();
             int menuKey = AstraleXConfig.key("Меню AstraleX");
             boolean down = GLFW.glfwGetKey(window, menuKey) == GLFW.GLFW_PRESS
-                    && AstraleXModules.currentModifiers(window) == AstraleXConfig.modifiers("Меню AstraleX");
+                    && AstraleXModules.currentModifiers(window, menuKey) == AstraleXConfig.modifiers("Меню AstraleX");
             if (down && !menuBindWasDown && client.screen == null) {
                 client.setScreen(new AstraleXScreen());
             }
