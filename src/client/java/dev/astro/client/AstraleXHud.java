@@ -5,7 +5,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.EntityHitResult;
 
 public final class AstraleXHud {
     private AstraleXHud() {}
@@ -17,6 +19,9 @@ public final class AstraleXHud {
             int y = 8;
             var player = client.player;
 
+            if (AstraleXConfig.enabled("FPS")) {
+                y = draw(graphics, client, "FPS: " + client.getFps(), y);
+            }
             if (AstraleXConfig.enabled("Координаты")) {
                 y = draw(graphics, client, "XYZ: " + player.getBlockX() + " / " + player.getBlockY() + " / " + player.getBlockZ(), y);
             }
@@ -25,6 +30,19 @@ public final class AstraleXHud {
                 String dimension = client.level.dimension().toString();
                 String biome = client.level.getBiome(player.blockPosition()).unwrapKey().map(Object::toString).orElse("unknown");
                 y = draw(graphics, client, "Мир: " + dimension + " | Биом: " + biome, y);
+            }
+            if (AstraleXConfig.enabled("Скорость")) {
+                double speed = player.getDeltaMovement().horizontalDistance() * 20.0;
+                y = draw(graphics, client, String.format(java.util.Locale.ROOT, "Скорость: %.2f блок/с", speed), y);
+            }
+            if (AstraleXConfig.enabled("Направление")) {
+                y = draw(graphics, client, "Направление: " + player.getDirection().getName(), y);
+            }
+            if (AstraleXConfig.enabled("Время мира")) {
+                long time = Math.floorMod(client.level.getDayTime(), 24000L);
+                int hour = (int) ((time / 1000L + 6L) % 24L);
+                int minute = (int) (time % 1000L * 60L / 1000L);
+                y = draw(graphics, client, String.format(java.util.Locale.ROOT, "Время мира: %02d:%02d", hour, minute), y);
             }
             if (AstraleXConfig.enabled("Инвентарь")) {
                 y = draw(graphics, client, "Инвентарь:", y);
@@ -35,7 +53,11 @@ public final class AstraleXHud {
                     }
                 }
             }
-            if (AstraleXConfig.enabled("Броня") || AstraleXConfig.enabled("Чары брони")) {
+            if (AstraleXConfig.enabled("Предмет в руке")) {
+                ItemStack held = player.getMainHandItem();
+                y = draw(graphics, client, "В руке: " + (held.isEmpty() ? "пусто" : held.getHoverName().getString()), y);
+            }
+            if (AstraleXConfig.enabled("Броня") || AstraleXConfig.enabled("Чары брони") || AstraleXConfig.enabled("Прочность брони")) {
                 y = draw(graphics, client, "Броня:", y);
                 EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
                 String[] names = {"Шлем", "Нагрудник", "Поножи", "Ботинки"};
@@ -45,6 +67,11 @@ public final class AstraleXHud {
                         y = draw(graphics, client, names[i] + ": нет", y);
                     } else {
                         y = draw(graphics, client, names[i] + ": " + stack.getHoverName().getString(), y);
+                        if (AstraleXConfig.enabled("Прочность брони") && stack.isDamageableItem()) {
+                            int remaining = stack.getMaxDamage() - stack.getDamageValue();
+                            int percent = Math.round(remaining * 100.0f / stack.getMaxDamage());
+                            y = draw(graphics, client, "  Прочность: " + percent + "%", y);
+                        }
                         if (AstraleXConfig.enabled("Чары брони")) {
                             for (var enchantment : stack.getEnchantments().keySet()) {
                                 String id = enchantment.unwrapKey().map(Object::toString).orElse("unknown");
@@ -54,6 +81,17 @@ public final class AstraleXHud {
                             }
                         }
                     }
+                }
+            }
+            if (AstraleXConfig.enabled("Информация о цели") && client.hitResult instanceof EntityHitResult hit) {
+                var target = hit.getEntity();
+                double distance = player.distanceTo(target);
+                if (distance <= AstraleXConfig.radius("Информация о цели")) {
+                    String line = "Цель: " + target.getName().getString() + " | " + String.format(java.util.Locale.ROOT, "%.1f", distance) + " м";
+                    if (target instanceof LivingEntity living) {
+                        line += " | HP: " + Math.round(living.getHealth());
+                    }
+                    y = draw(graphics, client, line, y);
                 }
             }
         });
