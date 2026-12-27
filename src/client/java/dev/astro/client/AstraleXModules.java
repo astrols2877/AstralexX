@@ -1,7 +1,8 @@
 package dev.astro.client;
 
 import java.util.HashMap;
-import java.util.Map;\nimport java.util.UUID;
+import java.util.Map;
+import java.util.UUID;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -11,7 +12,8 @@ import org.lwjgl.glfw.GLFW;
 public final class AstraleXModules {
     private static final Map<String, Boolean> LAST_BIND_STATE = new HashMap<>();
     private static boolean sprintWasEnabledByModule;
-    private static boolean nightVisionApplied;\n    private static final Map<UUID, Boolean> INVISIBILITY_GLOW_BACKUP = new HashMap<>();
+    private static boolean nightVisionApplied;
+    private static final Map<UUID, Boolean> INVISIBILITY_GLOW_BACKUP = new HashMap<>();
 
     private AstraleXModules() {}
 
@@ -34,7 +36,9 @@ public final class AstraleXModules {
             updateBind("Время мира", window);
             updateBind("Прочность брони", window);
             updateBind("Предмет в руке", window);
-            updateBind("Информация о цели", window);\n            updateBind("Большая панель цели", window);\n            updateBind("Anti-Invisibility", window);
+            updateBind("Информация о цели", window);
+            updateBind("Большая панель цели", window);
+            updateBind("Anti-Invisibility", window);
         }
 
         updateInvisiblePlayers(client);
