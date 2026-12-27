@@ -60,11 +60,25 @@ public final class AstraleXModules {
         }
     }
 
+    public static int currentModifiers(long window) {
+        int modifiers = 0;
+        if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS) modifiers |= 1;
+        if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS) modifiers |= 2;
+        if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_ALT) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_ALT) == GLFW.GLFW_PRESS) modifiers |= 4;
+        if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SUPER) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SUPER) == GLFW.GLFW_PRESS) modifiers |= 8;
+        return modifiers;
+    }
+
     private static void updateBind(String module, long window) {
         int key = AstraleXConfig.key(module);
         if (key == 0) return;
 
-        boolean down = GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
+        boolean down = GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS
+                && currentModifiers(window) == AstraleXConfig.modifiers(module);
         boolean wasDown = LAST_BIND_STATE.getOrDefault(module, false);
         if ("Удержание".equals(AstraleXConfig.mode(module))) {
             if (AstraleXConfig.enabled(module) != down) AstraleXConfig.setEnabled(module, down);
