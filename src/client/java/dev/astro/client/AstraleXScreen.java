@@ -123,6 +123,7 @@ public final class AstraleXScreen extends Screen {
                 waitingForKey = true;
                 return true;
             }
+            if ("Меню AstraleX".equals(selectedModule)) return true;
             if (inside(mx, my, x + 18, y + 130, x + w - 18, y + 163)) {
                 AstraleXConfig.cycleMode(selectedModule);
                 return true;
@@ -185,7 +186,7 @@ public final class AstraleXScreen extends Screen {
                 waitingForKey = false;
                 return true;
             }
-            int modifiers = minecraft == null ? 0 : AstraleXModules.currentModifiers(minecraft.getWindow().handle());
+            int modifiers = minecraft == null ? 0 : AstraleXModules.currentModifiers(minecraft.getWindow().handle(), event.key());
             AstraleXConfig.setKey(selectedModule, event.key(), modifiers);
             waitingForKey = false;
             return true;
