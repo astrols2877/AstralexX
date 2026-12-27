@@ -4,7 +4,8 @@
   "package": "dev.astro.client.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "LightTextureMixin"
+    "LightTextureMixin",
+    "MinecraftAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
