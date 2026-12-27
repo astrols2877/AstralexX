@@ -19,6 +19,7 @@ public final class AstraleXScreen extends Screen {
         CATEGORIES.put("Игрок", List.of("Координаты", "Информация об игроке", "Инвентарь", "Броня", "Чары брони"));
         CATEGORIES.put("Инструменты", List.of("Панель команд", "Метки", "Скриншот"));
         CATEGORIES.put("Настройки", List.of("Звуки интерфейса", "Подсказки"));
+        CATEGORIES.put("Управление", List.of("Меню AstraleX"));
     }
 
     private String category = "Движение";
@@ -64,9 +65,13 @@ public final class AstraleXScreen extends Screen {
                 boolean active = AstraleXConfig.enabled(module);
                 g.fill(content, ry - 5, x + w - 16, ry + 23, 0xFF1B293B);
                 g.drawString(font, module, content + 10, ry + 5, 0xFFE7EDF5);
-                g.drawString(font, "⚙", x + w - 102, ry + 5, 0xFF75C9FF);
-                g.fill(x + w - 72, ry, x + w - 24, ry + 17, active ? 0xFF2479B8 : 0xFF465366);
-                g.drawCenteredString(font, active ? "ВКЛ" : "ВЫКЛ", x + w - 48, ry + 5, 0xFFFFFFFF);
+                if ("Меню AstraleX".equals(module)) {
+                    g.drawCenteredString(font, "НАСТРОЙКА", x + w - 65, ry + 5, 0xFF75C9FF);
+                } else {
+                    g.drawString(font, "⚙", x + w - 102, ry + 5, 0xFF75C9FF);
+                    g.fill(x + w - 72, ry, x + w - 24, ry + 17, active ? 0xFF2479B8 : 0xFF465366);
+                    g.drawCenteredString(font, active ? "ВКЛ" : "ВЫКЛ", x + w - 48, ry + 5, 0xFFFFFFFF);
+                }
                 ry += 36;
             }
             g.drawString(font, notice, x + 16, y + h - 20, 0xFF8192A8);
@@ -78,16 +83,29 @@ public final class AstraleXScreen extends Screen {
         g.drawString(font, "←  Настройки модуля: " + selectedModule, x + 18, y + 58, 0xFFFFFFFF);
         int key = AstraleXConfig.key(selectedModule);
         String keyName = key == 0 ? "Не назначена" : GLFW.glfwGetKeyName(key, 0);
-        if (keyName == null && key != 0) keyName = "Клавиша " + key;
+        if (keyName == null && key != 0) {
+            keyName = switch (key) {
+                case GLFW.GLFW_KEY_RIGHT_SHIFT -> "RIGHT SHIFT";
+                case GLFW.GLFW_KEY_LEFT_SHIFT -> "LEFT SHIFT";
+                case GLFW.GLFW_KEY_RIGHT_CONTROL -> "RIGHT CTRL";
+                case GLFW.GLFW_KEY_LEFT_CONTROL -> "LEFT CTRL";
+                default -> "Клавиша " + key;
+            };
+        }
+        String chord = formatModifiers(AstraleXConfig.modifiers(selectedModule)) + keyName;
         g.fill(x + 18, y + 86, x + w - 18, y + 119, 0xFF1B293B);
-        g.drawString(font, "Клавиша: " + (waitingForKey ? "НАЖМИ КЛАВИШУ..." : keyName), x + 30, y + 99, 0xFFE7EDF5);
-        g.fill(x + 18, y + 130, x + w - 18, y + 163, 0xFF1B293B);
-        g.drawString(font, "Режим: " + AstraleXConfig.mode(selectedModule) + "  (нажми, чтобы сменить)", x + 30, y + 143, 0xFFE7EDF5);
-        g.fill(x + 18, y + 174, x + w - 18, y + 207, 0xFF1B293B);
-        g.drawString(font, "Радиус: " + AstraleXConfig.radius(selectedModule) + "  (ЛКМ +1 / ПКМ -1)", x + 30, y + 187, 0xFFE7EDF5);
-        g.fill(x + 18, y + 218, x + w - 18, y + 251, 0xFF1B293B);
-        g.drawString(font, "Тип: " + AstraleXConfig.type(selectedModule) + "  (нажми, чтобы сменить)", x + 30, y + 231, 0xFFE7EDF5);
-        g.drawString(font, "Радиус и тип применяются модулями, которым они нужны.", x + 20, y + h - 38, 0xFF8192A8);
+        g.drawString(font, "Клавиша: " + (waitingForKey ? "НАЖМИ СОЧЕТАНИЕ..." : chord), x + 30, y + 99, 0xFFE7EDF5);
+        if ("Меню AstraleX".equals(selectedModule)) {
+            g.drawString(font, "Сочетание открывает ClickGUI. По умолчанию RIGHT SHIFT.", x + 20, y + h - 38, 0xFF8192A8);
+        } else {
+            g.fill(x + 18, y + 130, x + w - 18, y + 163, 0xFF1B293B);
+            g.drawString(font, "Режим: " + AstraleXConfig.mode(selectedModule) + "  (нажми, чтобы сменить)", x + 30, y + 143, 0xFFE7EDF5);
+            g.fill(x + 18, y + 174, x + w - 18, y + 207, 0xFF1B293B);
+            g.drawString(font, "Радиус: " + AstraleXConfig.radius(selectedModule) + "  (ЛКМ +1 / ПКМ -1)", x + 30, y + 187, 0xFFE7EDF5);
+            g.fill(x + 18, y + 218, x + w - 18, y + 251, 0xFF1B293B);
+            g.drawString(font, "Тип: " + AstraleXConfig.type(selectedModule) + "  (нажми, чтобы сменить)", x + 30, y + 231, 0xFFE7EDF5);
+            g.drawString(font, "Радиус и тип применяются модулями, которым они нужны.", x + 20, y + h - 38, 0xFF8192A8);
+        }
         g.drawString(font, "Нажми ESC, чтобы вернуться.", x + 20, y + h - 20, 0xFF8192A8);
     }
 
@@ -135,7 +153,7 @@ public final class AstraleXScreen extends Screen {
         int ry = y + 84;
         for (String module : CATEGORIES.get(category)) {
             if (inside(mx, my, content, ry - 5, x + w - 16, ry + 23)) {
-                if (event.button() == 1 || mx >= x + w - 112 && mx <= x + w - 76) {
+                if ("Меню AstraleX".equals(module) || event.button() == 1 || mx >= x + w - 112 && mx <= x + w - 76) {
                     selectedModule = module;
                 } else if (mx >= x + w - 72) {
                     AstraleXConfig.setEnabled(module, !AstraleXConfig.enabled(module));
@@ -145,6 +163,15 @@ public final class AstraleXScreen extends Screen {
             ry += 36;
         }
         return true;
+    }
+
+    private static String formatModifiers(int modifiers) {
+        StringBuilder value = new StringBuilder();
+        if ((modifiers & 1) != 0) value.append("CTRL + ");
+        if ((modifiers & 2) != 0) value.append("SHIFT + ");
+        if ((modifiers & 4) != 0) value.append("ALT + ");
+        if ((modifiers & 8) != 0) value.append("SUPER + ");
+        return value.toString();
     }
 
     private static boolean inside(double mx, double my, int x1, int y1, int x2, int y2) {
@@ -158,7 +185,8 @@ public final class AstraleXScreen extends Screen {
                 waitingForKey = false;
                 return true;
             }
-            AstraleXConfig.setKey(selectedModule, event.key());
+            int modifiers = minecraft == null ? 0 : AstraleXModules.currentModifiers(minecraft.getWindow().handle());
+            AstraleXConfig.setKey(selectedModule, event.key(), modifiers);
             waitingForKey = false;
             return true;
         }
