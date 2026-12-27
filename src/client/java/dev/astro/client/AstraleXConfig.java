@@ -59,6 +59,18 @@ public final class AstraleXConfig {
         set(module + ".modifiers", Integer.toString(Math.max(0, modifiers)));
     }
 
+    public static int fastUseDelay() {
+        try {
+            return Math.max(2, Math.min(4, Integer.parseInt(DATA.getProperty("FastUse.delay", "3"))));
+        } catch (NumberFormatException ignored) {
+            return 3;
+        }
+    }
+
+    public static void setFastUseDelay(int delay) {
+        set("FastUse.delay", Integer.toString(Math.max(2, Math.min(4, delay))));
+    }
+
     public static int radius(String module) {
         try {
             return Integer.parseInt(DATA.getProperty(module + ".radius", "8"));
