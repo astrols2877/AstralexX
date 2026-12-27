@@ -17,7 +17,7 @@ public final class AstraleXScreen extends Screen {
         CATEGORIES.put("Движение", List.of("Автобег"));
         CATEGORIES.put("Визуал", List.of("Полная яркость", "Ночное зрение"));
         CATEGORIES.put("HUD", List.of("FPS", "Скорость", "Направление", "Время мира", "Прочность брони", "Предмет в руке", "Информация о цели"));
-        CATEGORIES.put("Игрок", List.of("Координаты", "Информация об игроке", "Инвентарь", "Броня", "Чары брони"));
+        CATEGORIES.put("Игрок", List.of("Координаты", "Информация об игроке", "Инвентарь", "Броня", "Чары брони", "Player Inspector", "Большая панель цели", "Anti-Invisibility"));
         CATEGORIES.put("Инструменты", List.of("Панель команд", "Метки", "Скриншот"));
         CATEGORIES.put("Настройки", List.of("Звуки интерфейса", "Подсказки"));
         CATEGORIES.put("Управление", List.of("Меню AstraleX"));
@@ -155,7 +155,7 @@ public final class AstraleXScreen extends Screen {
         int ry = y + 84;
         for (String module : CATEGORIES.get(category)) {
             if (inside(mx, my, content, ry - 5, x + w - 16, ry + 23)) {
-                if ("Меню AstraleX".equals(module) || event.button() == 1 || mx >= x + w - 112 && mx <= x + w - 76) {
+                if ("Player Inspector".equals(module) && event.button() == 0) {\n                    if (minecraft != null) minecraft.setScreen(new AstraleXPlayerScreen());\n                } else if ("Меню AstraleX".equals(module) || event.button() == 1 || mx >= x + w - 112 && mx <= x + w - 76) {
                     selectedModule = module;
                 } else if (mx >= x + w - 72) {
                     AstraleXConfig.setEnabled(module, !AstraleXConfig.enabled(module));
