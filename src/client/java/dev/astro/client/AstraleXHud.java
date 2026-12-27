@@ -74,7 +74,7 @@ public final class AstraleXHud {
                         }
                         if (AstraleXConfig.enabled("Чары брони")) {
                             for (var enchantment : stack.getEnchantments().keySet()) {
-                                String id = enchantment.unwrapKey().map(Object::toString).orElse("unknown");
+                                String id = enchantment.unwrapKey().map(key -> key.location().getPath()).orElse("unknown");
                                 String name = Component.translatable("enchantment.minecraft." + id).getString();
                                 int level = stack.getEnchantments().getLevel(enchantment);
                                 y = draw(graphics, client, "  " + name + " " + level, y);
