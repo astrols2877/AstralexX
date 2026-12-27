@@ -7,6 +7,10 @@ import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.MilkBucketItem;
+import net.minecraft.world.item.HoneyBottleItem;
 import org.lwjgl.glfw.GLFW;
 
 public final class AstraleXModules {
@@ -39,9 +43,11 @@ public final class AstraleXModules {
             updateBind("Информация о цели", window);
             updateBind("Большая панель цели", window);
             updateBind("Anti-Invisibility", window);
+            updateBind("FastUse", window);
         }
 
         updateInvisiblePlayers(client);
+        updateFastUse(client);
 
         if (AstraleXConfig.enabled("Ночное зрение")) {
             if (!client.player.hasEffect(MobEffects.NIGHT_VISION)) {
@@ -73,6 +79,26 @@ public final class AstraleXModules {
         }
     }
 
+
+    private static void updateFastUse(Minecraft client) {
+        if (!AstraleXConfig.enabled("FastUse") || client.screen != null || !client.options.keyUse.isDown()) return;
+        ItemStack main = client.player.getMainHandItem();
+        ItemStack offhand = client.player.getOffhandItem();
+        if (!isFastUseItem(main) && !isFastUseItem(offhand)) return;
+
+        MinecraftAccessor accessor = (MinecraftAccessor) (Object) client;
+        int minimumDelay = AstraleXConfig.fastUseDelay();
+        if (accessor.astralex$getRightClickDelay() > minimumDelay) {
+            accessor.astralex$setRightClickDelay(minimumDelay);
+        }
+    }
+
+    private static boolean isFastUseItem(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        var item = stack.getItem();
+        return stack.isEdible() || item instanceof PotionItem
+                || item instanceof MilkBucketItem || item instanceof HoneyBottleItem;
+    }
 
     private static void updateInvisiblePlayers(Minecraft client) {
         boolean enabled = AstraleXConfig.enabled("Anti-Invisibility");
