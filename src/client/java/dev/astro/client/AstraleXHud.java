@@ -86,7 +86,7 @@ public final class AstraleXHud {
             if (AstraleXConfig.enabled("Информация о цели") && client.hitResult instanceof EntityHitResult hit) {
                 var target = hit.getEntity();
                 double distance = player.distanceTo(target);
-                if (distance <= AstraleXConfig.radius("Информация о цели")) {
+                if (distance <= AstraleXConfig.radius("Информация о цели")) {\n                    if (target instanceof net.minecraft.world.entity.player.Player targetPlayer && AstraleXConfig.enabled("Большая панель цели")) {\n                        drawPlayerCard(graphics, client, targetPlayer);\n                    }
                     String line = "Цель: " + target.getName().getString() + " | " + String.format(java.util.Locale.ROOT, "%.1f", distance) + " м";
                     if (target instanceof LivingEntity living) {
                         line += " | HP: " + Math.round(living.getHealth());
