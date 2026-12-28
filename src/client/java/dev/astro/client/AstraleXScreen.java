@@ -15,7 +15,8 @@ public final class AstraleXScreen extends Screen {
     private static final Map<String, List<String>> CATEGORIES = new LinkedHashMap<>();
     static {
         CATEGORIES.put("Движение", List.of("Автобег"));
-        CATEGORIES.put("Визуал", List.of("Полная яркость", "Ночное зрение"));
+        CATEGORIES.put("Визуал", List.of("Полная яркость", "Подсветка предметов"));
+        CATEGORIES.put("Эффекты", List.of("Ночное зрение", "Невидимость", "Ускорение", "Прыгучесть", "Огнестойкость", "Подводное дыхание"));
         CATEGORIES.put("HUD", List.of("FPS", "Скорость", "Направление", "Время мира", "Прочность брони", "Предмет в руке", "Информация о цели"));
         CATEGORIES.put("Игрок", List.of("Координаты", "Информация об игроке", "Инвентарь", "Броня", "Чары брони", "Player Inspector", "Большая панель цели", "Anti-Invisibility", "FastUse"));
         CATEGORIES.put("Инструменты", List.of("Панель команд", "Метки", "Скриншот"));
@@ -98,6 +99,10 @@ public final class AstraleXScreen extends Screen {
         g.drawString(font, "Клавиша: " + (waitingForKey ? "НАЖМИ СОЧЕТАНИЕ..." : chord), x + 30, y + 99, 0xFFE7EDF5);
         if ("Меню AstraleX".equals(selectedModule)) {
             g.drawString(font, "Сочетание открывает ClickGUI. По умолчанию RIGHT SHIFT.", x + 20, y + h - 38, 0xFF8192A8);
+        } else if (AstraleXConfig.isEffectModule(selectedModule)) {
+            g.fill(x + 18, y + 130, x + w - 18, y + 163, 0xFF1B293B);
+            g.drawString(font, "Длительность: " + AstraleXConfig.effectDurationSeconds() + " сек.  (ЛКМ +5 / ПКМ -5)", x + 30, y + 143, 0xFFE7EDF5);
+            g.drawString(font, "Автообновление за 10 секунд до конца.", x + 20, y + h - 38, 0xFF8192A8);
         } else if ("FastUse".equals(selectedModule)) {
             g.fill(x + 18, y + 130, x + w - 18, y + 163, 0xFF1B293B);
             g.drawString(font, "Задержка: " + AstraleXConfig.fastUseDelay() + " тика  (ЛКМ +1 / ПКМ -1)", x + 30, y + 143, 0xFFE7EDF5);
@@ -129,6 +134,13 @@ public final class AstraleXScreen extends Screen {
                 return true;
             }
             if ("Меню AstraleX".equals(selectedModule)) return true;
+            if (AstraleXConfig.isEffectModule(selectedModule)) {
+                if (inside(mx, my, x + 18, y + 130, x + w - 18, y + 163)) {
+                    int delta = event.button() == 1 ? -5 : 5;
+                    AstraleXConfig.setEffectDurationSeconds(AstraleXConfig.effectDurationSeconds() + delta);
+                }
+                return true;
+            }
             if ("FastUse".equals(selectedModule)) {
                 if (inside(mx, my, x + 18, y + 130, x + w - 18, y + 163)) {
                     int delta = event.button() == 1 ? -1 : 1;
