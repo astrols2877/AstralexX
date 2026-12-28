@@ -66,7 +66,7 @@ public final class AstraleXPlayerScreen extends Screen {
                 }
                 if (!stack.isEmpty()) {
                     for (var enchantment : stack.getEnchantments().keySet()) {
-                        String id = enchantment.unwrapKey().map(key -> key.location().getPath()).orElse("unknown");
+                        String id = enchantment.unwrapKey().map(Object::toString).map(key -> key.substring(key.lastIndexOf("/") + 1).replace("]", "").trim()).orElse("unknown");
                         String name = Component.translatable("enchantment.minecraft." + id).getString();
                         line = draw(g, "  " + name + " " + stack.getEnchantments().getLevel(enchantment), dx + 8, line);
                     }
