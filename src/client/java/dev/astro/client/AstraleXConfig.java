@@ -71,21 +71,6 @@ public final class AstraleXConfig {
         set("FastUse.delay", Integer.toString(Math.max(2, Math.min(4, delay))));
     }
 
-    public static boolean isEffectModule(String module) {
-        return "Ночное зрение".equals(module) || "Невидимость".equals(module)
-                || "Ускорение".equals(module) || "Прыгучесть".equals(module)
-                || "Огнестойкость".equals(module) || "Подводное дыхание".equals(module);
-    }
-    public static int effectDurationSeconds() {
-        try {
-            return Math.max(30, Math.min(300, Integer.parseInt(DATA.getProperty("Effects.durationSeconds", "60"))));
-        } catch (NumberFormatException ignored) {
-            return 60;
-        }
-    }
-    public static void setEffectDurationSeconds(int seconds) {
-        set("Effects.durationSeconds", Integer.toString(Math.max(30, Math.min(300, seconds))));
-    }
     public static int radius(String module) {
         try {
             return Integer.parseInt(DATA.getProperty(module + ".radius", "8"));

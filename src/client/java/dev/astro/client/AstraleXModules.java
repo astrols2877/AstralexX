@@ -65,7 +65,7 @@ public final class AstraleXModules {
         int refreshBefore = 10 * 20;
         maintainEffect(client, "Ночное зрение", MobEffects.NIGHT_VISION, effectDuration, refreshBefore);
         maintainEffect(client, "Невидимость", MobEffects.INVISIBILITY, effectDuration, refreshBefore);
-        maintainEffect(client, "Ускорение", MobEffects.MOVEMENT_SPEED, effectDuration, refreshBefore);
+        maintainEffect(client, "Ускорение", MobEffects.SPEED, effectDuration, refreshBefore);
         maintainEffect(client, "Прыгучесть", MobEffects.JUMP_BOOST, effectDuration, refreshBefore);
         maintainEffect(client, "Огнестойкость", MobEffects.FIRE_RESISTANCE, effectDuration, refreshBefore);
         maintainEffect(client, "Подводное дыхание", MobEffects.WATER_BREATHING, effectDuration, refreshBefore);
