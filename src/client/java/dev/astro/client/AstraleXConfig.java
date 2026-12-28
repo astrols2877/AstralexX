@@ -73,7 +73,7 @@ public final class AstraleXConfig {
 
     public static boolean isEffectModule(String module) {
         return "Ночное зрение".equals(module) || "Невидимость".equals(module)
-                || "Скорость".equals(module) || "Прыгучесть".equals(module)
+                || "Ускорение".equals(module) || "Прыгучесть".equals(module)
                 || "Огнестойкость".equals(module) || "Подводное дыхание".equals(module);
     }
     public static int effectDurationSeconds() {
